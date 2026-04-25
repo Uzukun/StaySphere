@@ -1,0 +1,268 @@
+<% layout("layouts/boilerplate") -%>
+
+<div class="container mt-4">
+  <div class="dashboard-hero mb-4">
+    <div>
+      <p class="text-muted mb-1">Owner Analytics</p>
+      <h2 class="mb-2">Host Dashboard</h2>
+      <p class="mb-0">Track earnings, demand, cancellations, and listing performance.</p>
+    </div>
+    <a href="/listings/new" class="btn btn-dark">Add Listing</a>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-3 col-sm-6">
+      <div class="dashboard-stat analytics-card">
+        <span><i class="fa-solid fa-indian-rupee-sign"></i></span>
+        <p>Total Earnings</p>
+        <h3>₹ <%= analytics.totalEarnings.toLocaleString("en-IN") %></h3>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+      <div class="dashboard-stat analytics-card">
+        <span><i class="fa-solid fa-house"></i></span>
+        <p>My Listings</p>
+        <h3><%= analytics.listingsCount %></h3>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+      <div class="dashboard-stat analytics-card">
+        <span><i class="fa-solid fa-calendar-check"></i></span>
+        <p>Confirmed Bookings</p>
+        <h3><%= analytics.confirmedBookings %></h3>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6">
+      <div class="dashboard-stat analytics-card">
+        <span><i class="fa-solid fa-chart-simple"></i></span>
+        <p>Potential Monthly</p>
+        <h3>₹ <%= analytics.potentialMonthlyRevenue.toLocaleString("en-IN") %></h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-lg-8">
+      <div class="analytics-panel">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <div>
+            <h4 class="mb-1">Monthly Revenue</h4>
+            <p class="text-muted mb-0">Revenue from confirmed bookings.</p>
+          </div>
+          <span class="booking-status confirmed"><%= analytics.monthlyRevenue.length %> month(s)</span>
+        </div>
+
+        <% if(analytics.monthlyRevenue.length === 0) { %>
+          <div class="empty-state mb-0">
+            <h5>No revenue yet</h5>
+            <p class="text-muted mb-0">Confirmed bookings will create revenue bars here.</p>
+          </div>
+        <% } %>
+
+        <div class="revenue-bars">
+          <% analytics.monthlyRevenue.forEach(item => { %>
+            <% const width = analytics.maxMonthlyRevenue ? Math.max(Math.round((item.revenue / analytics.maxMonthlyRevenue) * 100), 6) : 0; %>
+            <div class="revenue-row">
+              <span><%= item.month %></span>
+              <div class="revenue-track">
+                <div class="revenue-fill" style="width:<%= width %>%"></div>
+              </div>
+              <b>₹ <%= item.revenue.toLocaleString("en-IN") %></b>
+            </div>
+          <% }) %>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-lg-4">
+      <div class="analytics-panel h-100">
+        <h4 class="mb-3">Business Snapshot</h4>
+        <div class="snapshot-list">
+          <div>
+            <span>Total Listings</span>
+            <b><%= analytics.listingsCount %></b>
+          </div>
+          <div>
+            <span>Avg Nightly Price</span>
+            <b>₹ <%= analytics.averageNightlyPrice.toLocaleString("en-IN") %></b>
+          </div>
+          <div>
+            <span>Occupancy Estimate</span>
+            <b><%= analytics.occupancyRate %>%</b>
+          </div>
+          <div>
+            <span>Cancellation Rate</span>
+            <b><%= analytics.cancellationRate %>%</b>
+          </div>
+          <div>
+            <span>Total Bookings</span>
+            <b><%= analytics.totalBookings %></b>
+          </div>
+          <div>
+            <span>Total Nights</span>
+            <b><%= analytics.totalNights %></b>
+          </div>
+          <div>
+            <span>Total Guests</span>
+            <b><%= analytics.totalGuests %></b>
+          </div>
+          <div>
+            <span>Avg Booking Value</span>
+            <b>₹ <%= analytics.averageBookingValue.toLocaleString("en-IN") %></b>
+          </div>
+        </div>
+
+        <hr>
+
+        <h5>Top Listing</h5>
+        <% if(analytics.topListing && analytics.topListing.listing) { %>
+          <a href="/listings/<%= analytics.topListing.listing._id %>" class="booking-title fw-bold">
+            <%= analytics.topListing.listing.title %>
+          </a>
+          <p class="text-muted mb-0">
+            ₹ <%= analytics.topListing.earnings.toLocaleString("en-IN") %>
+            from <%= analytics.topListing.bookings %> booking(s)
+          </p>
+        <% } else { %>
+          <p class="text-muted mb-0">No confirmed bookings yet.</p>
+        <% } %>
+      </div>
+    </div>
+  </div>
+
+  <div class="analytics-panel mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h4 class="mb-1">My Listings</h4>
+        <p class="text-muted mb-0">Listings owned by you, with price and booking performance.</p>
+      </div>
+      <a href="/listings/new" class="btn btn-outline-dark">Add Listing</a>
+    </div>
+
+    <% if(analytics.listingStats.length === 0) { %>
+      <div class="empty-state mb-0">
+        <h5>You have not added any listings yet</h5>
+        <p class="text-muted">Add a listing from your owner account, then it will appear here with its price and analytics.</p>
+        <a href="/listings/new" class="btn btn-dark">Add Your First Listing</a>
+      </div>
+    <% } else { %>
+      <div class="owner-listing-grid">
+        <% analytics.listingStats.forEach(item => { %>
+          <div class="owner-listing-card">
+            <% if(item.listing.image && item.listing.image.url) { %>
+              <img src="<%= item.listing.image.url %>" alt="<%= item.listing.title %>">
+            <% } %>
+            <div>
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                  <a href="/listings/<%= item.listing._id %>" class="booking-title fw-bold"><%= item.listing.title %></a>
+                  <p class="text-muted mb-2"><%= item.listing.location %>, <%= item.listing.country %></p>
+                </div>
+                <b>₹ <%= item.listing.price.toLocaleString("en-IN") %>/night</b>
+              </div>
+              <div class="owner-listing-metrics">
+                <span><b><%= item.bookings %></b> bookings</span>
+                <span><b><%= item.nights %></b> nights</span>
+                <span><b>₹ <%= item.earnings.toLocaleString("en-IN") %></b> earned</span>
+                <span><b>₹ <%= (item.listing.price * 30).toLocaleString("en-IN") %></b> monthly value</span>
+              </div>
+            </div>
+          </div>
+        <% }) %>
+      </div>
+    <% } %>
+  </div>
+
+  <div class="analytics-panel mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h4 class="mb-1">Listing Performance</h4>
+        <p class="text-muted mb-0">Which stays are generating bookings and revenue.</p>
+      </div>
+    </div>
+
+    <% if(analytics.listingStats.length === 0) { %>
+      <div class="empty-state mb-0">
+        <h5>No listings yet</h5>
+        <p class="text-muted mb-0">Add listings to start tracking performance.</p>
+      </div>
+    <% } else { %>
+      <div class="table-responsive">
+        <table class="table align-middle analytics-table">
+          <thead>
+            <tr>
+              <th>Listing</th>
+              <th>Bookings</th>
+              <th>Nights</th>
+              <th>Earnings</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% analytics.listingStats.forEach(item => { %>
+              <tr>
+                <td>
+                  <a href="/listings/<%= item.listing._id %>" class="booking-title fw-bold"><%= item.listing.title %></a>
+                  <div class="text-muted"><%= item.listing.location %>, <%= item.listing.country %></div>
+                </td>
+                <td><%= item.bookings %></td>
+                <td><%= item.nights %></td>
+                <td>₹ <%= item.earnings.toLocaleString("en-IN") %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } %>
+  </div>
+
+  <div class="analytics-panel">
+    <h4 class="mb-3">Recent Guest Bookings</h4>
+
+    <% if(bookings.length === 0) { %>
+      <div class="empty-state mb-0">
+        <h5>No guest bookings yet</h5>
+        <p class="text-muted mb-0">Bookings for your listings will appear here.</p>
+      </div>
+    <% } %>
+
+    <div class="row">
+      <% bookings.forEach(booking => { %>
+        <div class="col-lg-6">
+          <div class="card booking-card shadow-sm border-0">
+            <div class="card-body p-4">
+              <div class="d-flex justify-content-between align-items-start gap-3">
+                <div>
+                  <h4 class="mb-1">
+                    <% if(booking.listing) { %>
+                      <a href="/listings/<%= booking.listing._id %>" class="booking-title"><%= booking.listing.title %></a>
+                    <% } else { %>
+                      Deleted listing
+                    <% } %>
+                  </h4>
+                  <p class="text-muted mb-2">
+                    Guest: <%= booking.guest ? booking.guest.username : "Unavailable" %>
+                  </p>
+                </div>
+                <span class="booking-status <%= booking.status %>"><%= booking.status %></span>
+              </div>
+
+              <div class="booking-meta mt-3">
+                <span><i class="fa-regular fa-calendar"></i> <%= booking.checkIn.toDateString() %> to <%= booking.checkOut.toDateString() %></span>
+                <span><i class="fa-solid fa-user-group"></i> <%= booking.guests %> guest(s)</span>
+                <span><i class="fa-regular fa-moon"></i> <%= booking.nights %> night(s)</span>
+              </div>
+
+              <h5 class="fw-bold mt-3">₹ <%= booking.totalPrice.toLocaleString("en-IN") %></h5>
+
+              <% if(booking.status === "confirmed") { %>
+                <form method="post" action="/bookings/<%= booking._id %>/cancel?_method=PATCH" class="mt-3">
+                  <button class="btn btn-outline-danger btn-sm">Cancel Booking</button>
+                </form>
+              <% } %>
+            </div>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</div>

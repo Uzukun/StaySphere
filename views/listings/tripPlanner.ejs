@@ -1,0 +1,80 @@
+<% layout("layouts/boilerplate") -%>
+
+<div class="container mt-4">
+  <div class="trip-plan-header mb-4">
+    <div>
+      <p class="text-muted mb-1">AI Trip Planner</p>
+      <h2 class="mb-2"><%= plan.days %>-day plan for <%= plan.listing.location %></h2>
+      <p class="mb-0">
+        Based on <b><%= plan.listing.title %></b>,
+        <%= plan.travellers %> traveller(s), and interests:
+        <%= plan.interests.join(", ") %>
+      </p>
+    </div>
+    <a href="/listings/<%= plan.listing._id %>" class="btn btn-outline-dark">Back to Stay</a>
+  </div>
+
+  <div class="row mb-4">
+    <div class="col-md-4">
+      <div class="dashboard-stat">
+        <p>Total Budget</p>
+        <h3>₹ <%= plan.budget.toLocaleString("en-IN") %></h3>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="dashboard-stat">
+        <p>Estimated Stay Cost</p>
+        <h3>₹ <%= plan.stayCost.toLocaleString("en-IN") %></h3>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="dashboard-stat">
+        <p>Daily Activity Budget</p>
+        <h3>₹ <%= plan.dailySpend.toLocaleString("en-IN") %></h3>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <% plan.itinerary.forEach(day => { %>
+      <div class="col-lg-6">
+        <div class="card trip-day-card shadow-sm border-0">
+          <div class="card-body p-4">
+            <div class="d-flex justify-content-between align-items-start mb-3">
+              <div>
+                <p class="text-muted mb-1">Day <%= day.day %></p>
+                <h4 class="mb-0"><%= day.theme %></h4>
+              </div>
+              <span class="trip-budget">₹ <%= day.budget.toLocaleString("en-IN") %></span>
+            </div>
+            <div class="trip-timeline">
+              <div>
+                <b>Morning</b>
+                <p><%= day.morning %></p>
+              </div>
+              <div>
+                <b>Afternoon</b>
+                <p><%= day.afternoon %></p>
+              </div>
+              <div>
+                <b>Evening</b>
+                <p><%= day.evening %></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+
+  <div class="card shadow-sm border-0 rounded-4">
+    <div class="card-body p-4">
+      <h4 class="mb-3">Smart Travel Tips</h4>
+      <ul class="mb-0">
+        <% plan.tips.forEach(tip => { %>
+          <li><%= tip %></li>
+        <% }) %>
+      </ul>
+    </div>
+  </div>
+</div>

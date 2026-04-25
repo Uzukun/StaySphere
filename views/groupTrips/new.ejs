@@ -1,0 +1,63 @@
+<% layout("layouts/boilerplate") -%>
+
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      <div class="trip-plan-header mb-4">
+        <div>
+          <p class="text-muted mb-1">Travel Buddy Split Booking</p>
+          <h2 class="mb-2">Create group trip</h2>
+          <p class="mb-0">Split the stay cost for <b><%= listing.title %></b>.</p>
+        </div>
+        <a href="/listings/<%= listing._id %>" class="btn btn-outline-dark">Back</a>
+      </div>
+
+      <div class="card shadow-sm border-0 rounded-4">
+        <div class="card-body p-4">
+          <form action="/group-trips/listings/<%= listing._id %>/new" method="post" class="needs-validation" novalidate>
+            <div class="mb-3">
+              <label class="form-label">Trip name</label>
+              <input type="text" name="groupTrip[tripName]" class="form-control" value="<%= listing.location %> friends trip" required>
+            </div>
+
+            <div class="row">
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Check-in</label>
+                <input type="date" name="groupTrip[checkIn]" class="form-control booking-date-input" required>
+              </div>
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Check-out</label>
+                <input type="date" name="groupTrip[checkOut]" class="form-control booking-date-input" required>
+              </div>
+              <div class="col-md-4 mb-3">
+                <label class="form-label">Travellers</label>
+                <input type="number" name="groupTrip[guests]" class="form-control" value="4" min="2" max="20" required>
+              </div>
+            </div>
+
+            <div class="split-preview mb-4">
+              <span>Nightly price</span>
+              <b>₹ <%= listing.price.toLocaleString("en-IN") %></b>
+            </div>
+
+            <h5 class="mb-3">Add travel buddies</h5>
+            <p class="text-muted">You are added as paid automatically. Add friend names to split the remaining shares.</p>
+
+            <% for(let i = 0; i < 5; i++) { %>
+              <div class="row">
+                <div class="col-md-6 mb-3">
+                  <input type="text" name="groupTrip[members][<%= i %>][name]" class="form-control" placeholder="Friend name">
+                </div>
+                <div class="col-md-6 mb-3">
+                  <input type="email" name="groupTrip[members][<%= i %>][email]" class="form-control" placeholder="Friend email optional">
+                </div>
+              </div>
+            <% } %>
+
+            <button class="btn btn-dark w-100">Create Split Trip</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

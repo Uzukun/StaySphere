@@ -1,0 +1,87 @@
+<% layout("layouts/boilerplate") -%>
+
+<div class="container mt-4">
+  <div class="dashboard-hero mb-4">
+    <div>
+      <p class="text-muted mb-1">Travel Buddy</p>
+      <h2 class="mb-2">My Group Trips</h2>
+      <p class="mb-0">Track group stays, split amounts, and paid/unpaid friends.</p>
+    </div>
+    <a href="/listings" class="btn btn-dark">Find Stay</a>
+  </div>
+
+  <% if(groupTrips.length === 0) { %>
+    <div class="empty-state">
+      <h4>No group trips yet</h4>
+      <p class="text-muted">Open any listing and create a Travel Buddy split trip.</p>
+      <a href="/listings" class="btn btn-dark">Explore Listings</a>
+    </div>
+  <% } %>
+
+  <div class="row">
+    <% groupTrips.forEach(trip => { %>
+      <% const paidMembers = trip.members.filter(member => member.paid); %>
+      <% const paidAmount = paidMembers.reduce((sum, member) => sum + member.amount, 0); %>
+      <div class="col-lg-6">
+        <div class="group-trip-card">
+          <div class="d-flex justify-content-between align-items-start gap-3">
+            <div>
+              <span class="booking-status <%= trip.status === 'active' ? 'confirmed' : 'cancelled' %>"><%= trip.status %></span>
+              <h4 class="mt-3 mb-1"><%= trip.tripName %></h4>
+              <% if(trip.listing) { %>
+                <a href="/listings/<%= trip.listing._id %>" class="booking-title"><%= trip.listing.title %></a>
+              <% } %>
+              <p class="text-muted mb-0">Host: <%= trip.host ? trip.host.username : "Unavailable" %></p>
+            </div>
+            <div class="split-total">
+              <span>Total</span>
+              <b>₹ <%= trip.totalPrice.toLocaleString("en-IN") %></b>
+            </div>
+          </div>
+
+          <div class="booking-meta mt-3">
+            <span><i class="fa-regular fa-calendar"></i> <%= trip.checkIn.toDateString() %> to <%= trip.checkOut.toDateString() %></span>
+            <span><i class="fa-regular fa-moon"></i> <%= trip.nights %> night(s)</span>
+            <span><i class="fa-solid fa-user-group"></i> ₹ <%= trip.perPersonAmount.toLocaleString("en-IN") %> per person</span>
+          </div>
+
+          <div class="split-progress mt-3">
+            <div class="d-flex justify-content-between">
+              <span>Collected</span>
+              <b>₹ <%= paidAmount.toLocaleString("en-IN") %> / ₹ <%= trip.totalPrice.toLocaleString("en-IN") %></b>
+            </div>
+            <div class="revenue-track mt-2">
+              <div class="revenue-fill" style="width:<%= trip.totalPrice ? Math.min(Math.round((paidAmount / trip.totalPrice) * 100), 100) : 0 %>%"></div>
+            </div>
+          </div>
+
+          <div class="split-member-list mt-3">
+            <% trip.members.forEach(member => { %>
+              <div class="split-member">
+                <div>
+                  <b><%= member.name %></b>
+                  <span>₹ <%= member.amount.toLocaleString("en-IN") %></span>
+                </div>
+                <% if(trip.status === "active") { %>
+                  <form method="post" action="/group-trips/<%= trip._id %>/members/<%= member._id %>/toggle-paid?_method=PATCH">
+                    <button class="btn btn-sm <%= member.paid ? 'btn-success' : 'btn-outline-dark' %>">
+                      <%= member.paid ? "Paid" : "Mark Paid" %>
+                    </button>
+                  </form>
+                <% } else { %>
+                  <span class="booking-status cancelled"><%= member.paid ? "paid" : "unpaid" %></span>
+                <% } %>
+              </div>
+            <% }) %>
+          </div>
+
+          <% if(trip.status === "active") { %>
+            <form method="post" action="/group-trips/<%= trip._id %>/cancel?_method=PATCH" class="mt-3">
+              <button class="btn btn-outline-danger btn-sm">Cancel Group Trip</button>
+            </form>
+          <% } %>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</div>
